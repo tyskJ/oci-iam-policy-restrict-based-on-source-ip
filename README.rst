@@ -140,7 +140,6 @@ OCI IAM Policy を送信元IPで制限する
 
 .. code-block:: bash
 
-  terraform state rm oci_identity_domains_network_perimeter.this
   terraform state rm oci_identity_domains_user.this
 
 コンパートメント削除失敗
