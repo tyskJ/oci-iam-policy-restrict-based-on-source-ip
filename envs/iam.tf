@@ -212,7 +212,6 @@ resource "local_sensitive_file" "private_key" {
   content         = tls_private_key.this.private_key_pem
   file_permission = "0600"
   provisioner "local-exec" {
-    when    = create
     command = <<EOT
       grep -q '^OCI_API_KEY$' .key/api_private.pem || echo 'OCI_API_KEY' >> .key/api_private.pem
     EOT
