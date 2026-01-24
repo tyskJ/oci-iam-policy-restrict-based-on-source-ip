@@ -177,6 +177,7 @@ resource "oci_identity_domains_group" "this" {
   lifecycle {
     ignore_changes = [
       schemas,
+      members,
       urnietfparamsscimschemasoracleidcsextension_oci_tags
     ]
   }
@@ -211,4 +212,28 @@ resource "local_sensitive_file" "private_key" {
   filename        = "./.key/api_private.pem"
   content         = tls_private_key.this.private_key_pem
   file_permission = "0600"
+}
+
+/************************************************************
+API Key
+************************************************************/
+resource "oci_identity_domains_api_key" "this" {
+  attribute_sets               = null
+  attributes                   = null
+  authorization                = null
+  idcs_endpoint                = oci_identity_domain.this.url
+  key                          = tls_private_key.this.public_key_pem
+  resource_type_schema_version = null
+  schemas = [
+    "urn:ietf:params:scim:schemas:oracle:idcs:apikey"
+  ]
+  user {
+    ocid  = oci_identity_domains_user.this.ocid
+    value = oci_identity_domains_user.this.id
+  }
+  lifecycle {
+    ignore_changes = [
+      key
+    ]
+  }
 }
