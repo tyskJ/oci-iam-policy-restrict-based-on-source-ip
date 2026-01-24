@@ -120,21 +120,6 @@ OCI IAM Policy を送信元IPで制限する
 =====================================================================
 1. 環境削除
 ---------------------------------------------------------------------
-* 以下リソースは *BadErrorResponse* となるため、stateから削除する
-
-.. code-block:: bash
-
-  terraform state rm oci_identity_domains_network_perimeter.this
-  terraform state rm oci_identity_domains_user.this
-
-* Identity Domain を 非アクティブ化する
-
-.. code-block:: bash
-
-  oci iam domain deactivate \
-  --domain-id "Identity Domain の OCID" \
-  --profile ADMIN --auth security_token
-
 .. code-block:: bash
 
   terraform destroy --auto-approve
@@ -151,6 +136,17 @@ OCI IAM Policy を送信元IPで制限する
 
 番外編
 =====================================================================
+一部リソース削除失敗
+---------------------------------------------------------------------
+* 以下リソースは *BadErrorResponse* となる場合があります
+* その場合、stateから削除する
+* 他リソースが残っている場合は、再度 destroy を実行してください
+
+.. code-block:: bash
+
+  terraform state rm oci_identity_domains_network_perimeter.this
+  terraform state rm oci_identity_domains_user.this
+
 コンパートメント削除失敗
 ---------------------------------------------------------------------
 * コンパートメント削除に失敗する場合、対象コンパートメントに属するリソースが存在することが原因です
@@ -183,3 +179,4 @@ OCI IAM Policy を送信元IPで制限する
 * `Terraformの auto.tfvars を使うと、環境管理がずっと楽になる話 - note <https://note.com/minato_kame/n/neb271c81e0e2>`_
 * `Terraform v1.9 では null_resource を安全に terraform_data に置き換えることができる -Zenn <https://zenn.dev/terraform_jp/articles/tf-null-resource-to-terraform-data>`_
 * `Terraform cloudinit Provider を使って MIME multi-part 形式の cloud-init 設定を管理する - HatenaBlog <https://chaya2z.hatenablog.jp/entry/2025/10/15/040000>`_
+* `Terraform 1.9 の新機能紹介 - DevelopersIO <https://dev.classmethod.jp/articles/terraform-1-9/>`_
