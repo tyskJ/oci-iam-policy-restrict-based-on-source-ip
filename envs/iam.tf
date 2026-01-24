@@ -128,7 +128,8 @@ resource "oci_identity_domains_network_perimeter" "this" {
   ip_addresses {
     type    = "CIDR"
     version = "IPV4"
-    value   = var.source_ip
+    # value   = var.source_ip
+    value = "192.168.0.0/16"
   }
   lifecycle {
     ignore_changes = [
@@ -196,4 +197,18 @@ resource "oci_identity_policy" "group_admin" {
     ),
   ]
   defined_tags = local.common_defined_tags
+}
+
+/************************************************************
+API Key - secrets
+************************************************************/
+resource "tls_private_key" "this" {
+  algorithm = "RSA"
+  rsa_bits  = 4096
+}
+
+resource "local_sensitive_file" "private_key" {
+  filename        = "./.key/api_private.pem"
+  content         = tls_private_key.this.private_key_pem
+  file_permission = "0600"
 }
