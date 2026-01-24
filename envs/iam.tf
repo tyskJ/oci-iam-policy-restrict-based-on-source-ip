@@ -128,8 +128,7 @@ resource "oci_identity_domains_network_perimeter" "this" {
   ip_addresses {
     type    = "CIDR"
     version = "IPV4"
-    # value   = var.source_ip
-    value = "192.168.0.0/16"
+    value   = var.source_ip
   }
   lifecycle {
     ignore_changes = [
