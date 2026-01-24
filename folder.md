@@ -14,5 +14,6 @@
     ├── providers.tf          プロバイダー定義ファイル
     ├── tags.tf               デフォルトタグ定義ファイル
     ├── variables.tf          変数定義ファイル
+    ├── vcn.tf                OCI VCN定義ファイル (確認用)
     └── versions.tf           Terraformバージョン定義ファイル
 ```
