@@ -183,23 +183,6 @@ resource "oci_identity_domains_group" "this" {
 }
 
 /************************************************************
-IAM Policy - for Group
-************************************************************/
-resource "oci_identity_policy" "group_admin" {
-  compartment_id = oci_identity_compartment.workload.id
-  description    = "Privileges Administrator"
-  name           = "admin-restrict-source-ip-policy"
-  statements = [
-    format("allow group %s/%s to manage all-resources in compartment %s",
-      oci_identity_domain.this.display_name,
-      oci_identity_domains_group.this.display_name,
-      oci_identity_compartment.workload.name
-    ),
-  ]
-  defined_tags = local.common_defined_tags
-}
-
-/************************************************************
 API Key - secrets
 ************************************************************/
 resource "tls_private_key" "this" {
@@ -299,6 +282,24 @@ resource "oci_identity_network_source" "this" {
   services       = ["all"]
   public_source_list = [
     var.source_ip
+  ]
+  defined_tags = local.common_defined_tags
+}
+
+/************************************************************
+IAM Policy - for Group
+************************************************************/
+resource "oci_identity_policy" "group_admin" {
+  compartment_id = oci_identity_compartment.workload.id
+  description    = "Privileges Administrator"
+  name           = "admin-restrict-source-ip-policy"
+  statements = [
+    format("allow group %s/%s to manage all-resources in compartment %s where request.networkSource.name='%s'",
+      oci_identity_domain.this.display_name,
+      oci_identity_domains_group.this.display_name,
+      oci_identity_compartment.workload.name,
+      oci_identity_network_source.this.name
+    ),
   ]
   defined_tags = local.common_defined_tags
 }
