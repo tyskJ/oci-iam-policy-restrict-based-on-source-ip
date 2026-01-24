@@ -237,3 +237,50 @@ resource "oci_identity_domains_api_key" "this" {
     ]
   }
 }
+
+/************************************************************
+Local Exec
+************************************************************/
+resource "terraform_data" "exec_add_config" {
+  # create
+  provisioner "local-exec" {
+    command = <<EOT
+echo "Add OCI CLI Config"
+
+CONFIG_FILE="${pathexpand("~")}/.oci/config"
+
+# ファイルがなければ作成
+touch "$CONFIG_FILE"
+
+# すでに追記済みなら何もしない
+if grep -q "# >>> terraform:oci-cli-config START" "$CONFIG_FILE"; then
+  echo "OCI CLI config already exists. Skip."
+else
+  cat <<'EOF' >> "$CONFIG_FILE"
+
+
+${local_file.oci_cli_config.content}
+EOF
+  echo "OCI CLI config added."
+fi
+    EOT
+  }
+
+  # destroy
+  provisioner "local-exec" {
+    when    = destroy
+    command = <<EOT
+echo "Remove OCI CLI Config"
+
+CONFIG_FILE="${pathexpand("~")}/.oci/config"
+
+# ファイルが存在する場合のみ削除
+if [ -f "$CONFIG_FILE" ]; then
+  sed -i.bak '/# >>> terraform:oci-cli-config START/,/# <<< terraform:oci-cli-config END/d' "$CONFIG_FILE"
+  echo "OCI CLI config removed."
+else
+  echo "Config file does not exist. Skip."
+fi
+    EOT
+  }
+}
