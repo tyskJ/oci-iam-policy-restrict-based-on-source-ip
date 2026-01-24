@@ -112,10 +112,6 @@ OCI IAM Policy を送信元IPで制限する
 
   terraform apply --auto-approve
 
-.. note::
-
-  * デプロイ後、 `こちら <https://qiita.com/tyskJ/items/0d8b2fe9cb52b53852ee>`_ を参考に、 *Sign-on policy* を手動で修正してください
-
 後片付け - ローカル -
 =====================================================================
 1. 環境削除
