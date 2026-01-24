@@ -192,13 +192,11 @@ resource "tls_private_key" "this" {
 
 resource "local_sensitive_file" "private_key" {
   filename        = "./.key/api_private.pem"
-  content         = tls_private_key.this.private_key_pem
   file_permission = "0600"
-  provisioner "local-exec" {
-    command = <<EOT
-      grep -q '^OCI_API_KEY$' .key/api_private.pem || echo 'OCI_API_KEY' >> .key/api_private.pem
-    EOT
-  }
+  content         = <<EOT
+${tls_private_key.this.private_key_pem}
+OCI_API_KEY
+  EOT
 }
 
 /************************************************************
@@ -282,6 +280,7 @@ resource "oci_identity_network_source" "this" {
   services       = ["all"]
   public_source_list = [
     var.source_ip
+    # "192.168.0.0/16"
   ]
   defined_tags = local.common_defined_tags
 }
