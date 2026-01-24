@@ -154,6 +154,10 @@ resource "oci_identity_domains_group" "this" {
     "urn:ietf:params:scim:schemas:core:2.0:Group",
     "urn:ietf:params:scim:schemas:oracle:idcs:extension:OCITags"
   ]
+  members {
+    type  = "User"
+    value = oci_identity_domains_user.this.id
+  }
   urnietfparamsscimschemasoracleidcsextensiondynamic_group {
     membership_type = "static"
   }
