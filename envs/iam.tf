@@ -289,3 +289,17 @@ fi
     EOT
   }
 }
+
+/************************************************************
+Network sources
+************************************************************/
+resource "oci_identity_network_source" "this" {
+  compartment_id = var.tenancy_ocid
+  name           = "restricted-public-ip"
+  description    = "Allow Public IP List"
+  services       = ["all"]
+  public_source_list = [
+    var.source_ip
+  ]
+  defined_tags = local.common_defined_tags
+}
