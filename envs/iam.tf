@@ -130,4 +130,49 @@ resource "oci_identity_domains_network_perimeter" "this" {
     version = "IPV4"
     value   = var.source_ip
   }
+  lifecycle {
+    ignore_changes = [
+      schemas
+    ]
+  }
+}
+
+/************************************************************
+IAM Group
+************************************************************/
+# 「oci_identity_group」を使用する場合はルートコンパートメントのDefaultアイデンティティドメインにしか作成できない
+# 「oci_identity_domains_group」を使用すれば、指定のアイデンティティドメインに作成可能
+resource "oci_identity_domains_group" "this" {
+  attribute_sets               = null
+  attributes                   = null
+  authorization                = null
+  display_name                 = "verify_admin"
+  force_delete                 = null
+  idcs_endpoint                = oci_identity_domain.this.url
+  resource_type_schema_version = null
+  schemas = [
+    "urn:ietf:params:scim:schemas:core:2.0:Group",
+    "urn:ietf:params:scim:schemas:oracle:idcs:extension:OCITags"
+  ]
+  urnietfparamsscimschemasoracleidcsextensiondynamic_group {
+    membership_type = "static"
+  }
+  urnietfparamsscimschemasoracleidcsextension_oci_tags {
+    defined_tags {
+      namespace = oci_identity_tag_namespace.common.name
+      key       = oci_identity_tag.key_managedbyterraform.name
+      value     = "true"
+    }
+    defined_tags {
+      namespace = oci_identity_tag_namespace.common.name
+      key       = oci_identity_tag.key_env.name
+      value     = "prd"
+    }
+  }
+  lifecycle {
+    ignore_changes = [
+      schemas,
+      urnietfparamsscimschemasoracleidcsextension_oci_tags
+    ]
+  }
 }
